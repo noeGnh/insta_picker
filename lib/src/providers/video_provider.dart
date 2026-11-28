@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
 import 'package:insta_picker/src/models/options.dart';
 import 'package:insta_picker/src/models/result.dart';
 import 'package:insta_picker/src/providers/camera_provider.dart';
 import 'package:just_the_tooltip/just_the_tooltip.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart';
 
 class VideoProvider extends CameraProvider {
@@ -43,8 +43,7 @@ class VideoProvider extends CameraProvider {
   }
 
   void stopVideoRecording(BuildContext context) async {
-    if (_stopping || controller == null || !controller!.value.isRecordingVideo)
-      return;
+    if (_stopping || controller == null || !controller!.value.isRecordingVideo) return;
 
     _stopping = true;
     cancelTimer();
@@ -77,37 +76,24 @@ class VideoProvider extends CameraProvider {
           content: Text(this._translations.whatDoYouWantToDo),
           actions: <Widget>[
             TextButton(
-              child: Text(this._translations.delete),
-              onPressed: () {
-                Navigator.of(dialogContext, rootNavigator: true).pop();
+                child: Text(this._translations.delete),
+                onPressed: () {
+                  Navigator.of(dialogContext, rootNavigator: true).pop();
 
-                File(recordedPath).delete().catchError((e) {
-                  logger.w(e);
-                  return File(recordedPath);
-                });
-              },
-            ),
+                  File(recordedPath).delete().catchError((e) {
+                    logger.w(e);
+                    return File(recordedPath);
+                  });
+                }),
             TextButton(
-              child: Text(this._translations.validate),
-              onPressed: () {
-                Navigator.of(dialogContext, rootNavigator: true).pop();
+                child: Text(this._translations.validate),
+                onPressed: () {
+                  Navigator.of(dialogContext, rootNavigator: true).pop();
 
-                if (context.mounted) {
-                  Navigator.pop(
-                    context,
-                    InstaPickerResult(
-                      pickedFiles: [
-                        PickedFile(
-                          path: recordedPath,
-                          name: basename(recordedPath),
-                        ),
-                      ],
-                      resultType: ResultType.VIDEO,
-                    ),
-                  );
-                }
-              },
-            ),
+                  if (context.mounted) {
+                    Navigator.pop(context, InstaPickerResult(pickedFiles: [PickedFile(path: recordedPath, name: basename(recordedPath))], resultType: ResultType.VIDEO));
+                  }
+                }),
           ],
         );
       },
@@ -120,8 +106,7 @@ class VideoProvider extends CameraProvider {
     } else {
       controller.showTooltip();
       Future.delayed(const Duration(milliseconds: 2000), () {
-        if (controller.value == TooltipStatus.isShowing)
-          controller.hideTooltip();
+        if (controller.value == TooltipStatus.isShowing) controller.hideTooltip();
       });
     }
   }
@@ -130,14 +115,17 @@ class VideoProvider extends CameraProvider {
     _timer?.cancel();
     _duration = 0;
 
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_duration! >= _durationLimit!) {
-        stopVideoRecording(context);
-      } else {
-        _duration = _duration! + 1;
-      }
-      notifyListeners();
-    });
+    _timer = Timer.periodic(
+      const Duration(seconds: 1),
+      (timer) {
+        if (_duration! >= _durationLimit!) {
+          stopVideoRecording(context);
+        } else {
+          _duration = _duration! + 1;
+        }
+        notifyListeners();
+      },
+    );
   }
 
   void cancelTimer() {
@@ -159,9 +147,7 @@ class VideoProvider extends CameraProvider {
   }
 
   double getIndicatorProgress() {
-    return _duration != null && _durationLimit != null
-        ? _duration! / _durationLimit!
-        : 0.0;
+    return _duration != null && _durationLimit != null ? _duration! / _durationLimit! : 0.0;
   }
 
   String showDuration() {

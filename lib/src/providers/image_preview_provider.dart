@@ -1,30 +1,26 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:image/image.dart' as imageLib;
+import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:insta_picker/src/models/file_model.dart';
 import 'package:insta_picker/src/models/options.dart';
 import 'package:insta_picker/src/models/result.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart';
 import 'package:photofilters/filters/preset_filters.dart';
 import 'package:photofilters/widgets/photo_filter.dart';
+import 'package:image/image.dart' as imageLib;
 
 /// Width of the images given to the filters: photofilters processes the whole image for each filter.
 const int _FILTER_IMAGE_WIDTH = 1080;
 
 /// Decodes the image at [filePath] in its displayed orientation, at most [_FILTER_IMAGE_WIDTH] wide.
 imageLib.Image? _decodeImageForFilters(String filePath) {
-  final imageLib.Image? decoded = imageLib.decodeImage(
-    File(filePath).readAsBytesSync(),
-  );
+  final imageLib.Image? decoded = imageLib.decodeImage(File(filePath).readAsBytesSync());
   if (decoded == null) return null;
 
   final imageLib.Image oriented = imageLib.bakeOrientation(decoded);
-  return oriented.width > _FILTER_IMAGE_WIDTH
-      ? imageLib.copyResize(oriented, width: _FILTER_IMAGE_WIDTH)
-      : oriented;
+  return oriented.width > _FILTER_IMAGE_WIDTH ? imageLib.copyResize(oriented, width: _FILTER_IMAGE_WIDTH) : oriented;
 }
 
 class ImagePreviewProvider extends ChangeNotifier {
@@ -45,10 +41,7 @@ class ImagePreviewProvider extends ChangeNotifier {
   }
 
   addFilter(BuildContext context, FileModel file, Options? options) async {
-    final imageLib.Image? image = await compute(
-      _decodeImageForFilters,
-      file.filePath!,
-    );
+    final imageLib.Image? image = await compute(_decodeImageForFilters, file.filePath!);
 
     if (image == null || !context.mounted) return;
 
@@ -66,10 +59,9 @@ class ImagePreviewProvider extends ChangeNotifier {
           appBarColor: options.customizationOptions.appBarColor,
           appBarIconsColor: options.customizationOptions.iconsColor,
           loader: Center(
-            child: CircularProgressIndicator(
-              backgroundColor: options.customizationOptions.iconsColor,
-            ),
-          ),
+              child: CircularProgressIndicator(
+            backgroundColor: options.customizationOptions.iconsColor,
+          )),
           fit: BoxFit.contain,
         ),
       ),
@@ -120,7 +112,7 @@ class ImagePreviewProvider extends ChangeNotifier {
             CropAspectRatioPreset.ratio4x3,
             CropAspectRatioPreset.ratio16x9,
           ],
-        ),
+        )
       ],
     );
 
@@ -134,18 +126,10 @@ class ImagePreviewProvider extends ChangeNotifier {
 
     if (files != null) {
       files!.map((file) {
-        pickedFiles.add(
-          PickedFile(path: file!.filePath, name: basename(file.filePath!)),
-        );
+        pickedFiles.add(PickedFile(path: file!.filePath, name: basename(file.filePath!)));
       }).toList();
 
-      Navigator.pop(
-        context,
-        InstaPickerResult(
-          pickedFiles: pickedFiles,
-          resultType: ResultType.IMAGE,
-        ),
-      );
+      Navigator.pop(context, InstaPickerResult(pickedFiles: pickedFiles, resultType: ResultType.IMAGE));
     }
   }
 }

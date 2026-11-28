@@ -9,12 +9,5 @@ class FolderModel {
   int? type;
   int? count;
 
-  FolderModel({
-    this.path,
-    this.files,
-    this.name,
-    this.id,
-    this.type,
-    this.count,
-  });
+  FolderModel({this.path, this.files, this.name, this.id, this.type, this.count});
 }

@@ -1,9 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:insta_picker/insta_picker.dart';
 import 'package:insta_picker/src/models/file_model.dart';
 import 'package:insta_picker/src/providers/image_preview_provider.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 Options? options;
@@ -12,11 +12,7 @@ class ImagePreview extends StatelessWidget {
   final List<FileModel?>? files;
   final bool showAddButton;
 
-  ImagePreview({
-    required Options? imagePreviewOptions,
-    required this.showAddButton,
-    this.files,
-  }) {
+  ImagePreview({required Options? imagePreviewOptions, required this.showAddButton, this.files}) {
     options = imagePreviewOptions;
   }
 
@@ -24,10 +20,7 @@ class ImagePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<ImagePreviewProvider>(
       create: (_) => ImagePreviewProvider(),
-      child: ImagePreviewContent(
-        files: this.files,
-        showAddButton: this.showAddButton,
-      ),
+      child: ImagePreviewContent(files: this.files, showAddButton: this.showAddButton),
     );
   }
 }
@@ -36,8 +29,7 @@ class ImagePreviewContent extends StatefulWidget {
   final List<FileModel?>? files;
   final bool? showAddButton;
 
-  ImagePreviewContent({Key? key, this.files, this.showAddButton})
-    : super(key: key);
+  ImagePreviewContent({Key? key, this.files, this.showAddButton}) : super(key: key);
 
   @override
   _ImagePreviewContentState createState() => _ImagePreviewContentState();
@@ -56,63 +48,51 @@ class _ImagePreviewContentState extends State<ImagePreviewContent> {
             fit: BoxFit.contain,
           ),
           Positioned(
-            bottom: 10,
-            right: 0,
-            left: 0,
-            child: Container(
-              height: 60,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: options!.customizationOptions.bgColor,
-                        shape: BoxShape.circle,
+              bottom: 10,
+              right: 0,
+              left: 0,
+              child: Container(
+                height: 60,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      child: Container(
+                        decoration: BoxDecoration(color: options!.customizationOptions.bgColor, shape: BoxShape.circle),
+                        child: Icon(
+                          Icons.photo_filter_sharp,
+                          color: options!.customizationOptions.iconsColor,
+                          size: 32,
+                        ),
+                        alignment: Alignment.center,
+                        width: 54,
                       ),
-                      child: Icon(
-                        Icons.photo_filter_sharp,
-                        color: options!.customizationOptions.iconsColor,
-                        size: 32,
-                      ),
-                      alignment: Alignment.center,
-                      width: 54,
+                      onTap: () {
+                        _imagePreviewProvider.addFilter(context, _imagePreviewProvider.files!.elementAt(index)!, options);
+                      },
                     ),
-                    onTap: () {
-                      _imagePreviewProvider.addFilter(
-                        context,
-                        _imagePreviewProvider.files!.elementAt(index)!,
-                        options,
-                      );
-                    },
-                  ),
-                  SizedBox(width: 30),
-                  GestureDetector(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: options!.customizationOptions.bgColor,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.edit,
-                        color: options!.customizationOptions.iconsColor,
-                        size: 32,
-                      ),
-                      alignment: Alignment.center,
-                      width: 54,
+                    SizedBox(
+                      width: 30,
                     ),
-                    onTap: () {
-                      _imagePreviewProvider.edit(
-                        _imagePreviewProvider.files!.elementAt(index)!,
-                        options!,
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
+                    GestureDetector(
+                      child: Container(
+                        decoration: BoxDecoration(color: options!.customizationOptions.bgColor, shape: BoxShape.circle),
+                        child: Icon(
+                          Icons.edit,
+                          color: options!.customizationOptions.iconsColor,
+                          size: 32,
+                        ),
+                        alignment: Alignment.center,
+                        width: 54,
+                      ),
+                      onTap: () {
+                        _imagePreviewProvider.edit(_imagePreviewProvider.files!.elementAt(index)!, options!);
+                      },
+                    ),
+                  ],
+                ),
+              ))
         ],
       ),
     );
@@ -122,10 +102,7 @@ class _ImagePreviewContentState extends State<ImagePreviewContent> {
   void initState() {
     super.initState();
 
-    _imagePreviewProvider = Provider.of<ImagePreviewProvider>(
-      context,
-      listen: false,
-    );
+    _imagePreviewProvider = Provider.of<ImagePreviewProvider>(context, listen: false);
     _imagePreviewProvider.files = widget.files;
 
     _imagePreviewProvider.translations = options!.translations;
@@ -162,26 +139,23 @@ class _ImagePreviewContentState extends State<ImagePreviewContent> {
             onTap: () {
               _imagePreviewProvider.submit(context);
             },
-          ),
+          )
         ],
         backgroundColor: options!.customizationOptions.appBarColor,
       ),
       body: Container(
-        padding: EdgeInsets.symmetric(vertical: 80),
-        alignment: Alignment.center,
-        child: Consumer<ImagePreviewProvider>(
-          builder: (ctx, provider, child) {
-            int itemCount = widget.showAddButton!
-                ? provider.files!.length + 1
-                : provider.files!.length;
+          padding: EdgeInsets.symmetric(vertical: 80),
+          alignment: Alignment.center,
+          child: Consumer<ImagePreviewProvider>(builder: (ctx, provider, child) {
+            int itemCount = widget.showAddButton! ? provider.files!.length + 1 : provider.files!.length;
 
             return ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: itemCount,
-              itemBuilder: (ctx, i) {
-                if (i == provider.files!.length && widget.showAddButton!) {
-                  return Card(
-                    child: Padding(
+                scrollDirection: Axis.horizontal,
+                itemCount: itemCount,
+                itemBuilder: (ctx, i) {
+                  if (i == provider.files!.length && widget.showAddButton!) {
+                    return Card(
+                        child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 50),
                       child: Center(
                         child: GestureDetector(
@@ -195,26 +169,19 @@ class _ImagePreviewContentState extends State<ImagePreviewContent> {
                           },
                         ),
                       ),
-                    ),
-                  );
-                }
+                    ));
+                  }
 
-                return itemCount <= 1
-                    ? Container(
-                        color: options!.customizationOptions.bgColor,
-                        width: MediaQuery.of(context).size.width,
-                        alignment: Alignment.center,
-                        child: _getItemCard(i),
-                      )
-                    : SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.85,
-                        child: _getItemCard(i),
-                      );
-              },
-            );
-          },
-        ),
-      ),
+                  return itemCount <= 1
+                      ? Container(
+                          color: options!.customizationOptions.bgColor,
+                          width: MediaQuery.of(context).size.width,
+                          alignment: Alignment.center,
+                          child: _getItemCard(i),
+                        )
+                      : SizedBox(width: MediaQuery.of(context).size.width * 0.85, child: _getItemCard(i));
+                });
+          })),
     );
   }
 }

@@ -1,8 +1,8 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
 import 'package:insta_picker/src/models/options.dart';
 import 'package:insta_picker/src/providers/video_provider.dart';
 import 'package:just_the_tooltip/just_the_tooltip.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 Options? options;
@@ -21,8 +21,7 @@ class VideoView extends StatefulWidget {
   _VideoViewState createState() => _VideoViewState();
 }
 
-class _VideoViewState extends State<VideoView>
-    with AutomaticKeepAliveClientMixin {
+class _VideoViewState extends State<VideoView> with AutomaticKeepAliveClientMixin {
   late VideoProvider provider;
 
   @override
@@ -35,11 +34,7 @@ class _VideoViewState extends State<VideoView>
     provider = Provider.of<VideoProvider>(context, listen: false);
 
     provider.translations = options!.translations;
-    provider.durationLimit = options!
-        .customizationOptions
-        .videoCustomization
-        .maximumRecordingDuration
-        .inSeconds;
+    provider.durationLimit = options!.customizationOptions.videoCustomization.maximumRecordingDuration.inSeconds;
   }
 
   @override
@@ -52,27 +47,24 @@ class _VideoViewState extends State<VideoView>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(flex: 1, child: CameraPreviewWidget()),
-            Consumer<VideoProvider>(
-              builder: (ctx, provider, child) {
-                return LinearProgressIndicator(
-                  value: provider.getIndicatorProgress(),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    options!.customizationOptions.accentColor,
-                  ),
-                  backgroundColor: Colors.white,
-                );
-              },
+            Expanded(
+              flex: 1,
+              child: CameraPreviewWidget(),
             ),
+            Consumer<VideoProvider>(builder: (ctx, provider, child) {
+              return LinearProgressIndicator(
+                value: provider.getIndicatorProgress(),
+                valueColor: AlwaysStoppedAnimation<Color>(options!.customizationOptions.accentColor),
+                backgroundColor: Colors.white,
+              );
+            }),
             SizedBox(height: 5.0),
-            Consumer<VideoProvider>(
-              builder: (ctx, provider, child) {
-                return Text(
-                  "00 : ${provider.showDuration()}",
-                  textAlign: TextAlign.center,
-                );
-              },
-            ),
+            Consumer<VideoProvider>(builder: (ctx, provider, child) {
+              return Text(
+                "00 : ${provider.showDuration()}",
+                textAlign: TextAlign.center,
+              );
+            }),
             SizedBox(height: 15.0),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
@@ -82,7 +74,7 @@ class _VideoViewState extends State<VideoView>
                 FlashToggleRowWidget(),
               ],
             ),
-            SizedBox(height: 20.0),
+            SizedBox(height: 20.0)
           ],
         ),
       ),
@@ -95,26 +87,15 @@ class CameraPreviewWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
-    VideoProvider videoProvider = Provider.of<VideoProvider>(
-      context,
-      listen: true,
-    );
+    VideoProvider videoProvider = Provider.of<VideoProvider>(context, listen: true);
 
-    if (videoProvider.controller == null ||
-        !videoProvider.controller!.value.isInitialized) {
+    if (videoProvider.controller == null || !videoProvider.controller!.value.isInitialized) {
       return Stack(
         children: [
           Positioned(
-            child: Container(
-              width: size.width,
-              child: LinearProgressIndicator(
-                backgroundColor: options!.customizationOptions.bgColor,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  options!.customizationOptions.accentColor,
-                ),
-              ),
-            ),
-          ),
+              child: Container(
+                  width: size.width,
+                  child: LinearProgressIndicator(backgroundColor: options!.customizationOptions.bgColor, valueColor: AlwaysStoppedAnimation<Color>(options!.customizationOptions.accentColor))))
         ],
       );
     }
@@ -129,10 +110,7 @@ class CameraPreviewWidget extends StatelessWidget {
 class CaptureControlRowWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    VideoProvider videoProvider = Provider.of<VideoProvider>(
-      context,
-      listen: true,
-    );
+    VideoProvider videoProvider = Provider.of<VideoProvider>(context, listen: true);
 
     return Expanded(
       child: Align(
@@ -148,6 +126,7 @@ class CaptureControlRowWidget extends StatelessWidget {
 }
 
 class CameraTogglesRowWidget extends StatelessWidget {
+
   IconData _getCameraLensIcon(CameraLensDirection direction) {
     switch (direction) {
       case CameraLensDirection.back:
@@ -161,35 +140,29 @@ class CameraTogglesRowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    VideoProvider videoProvider = Provider.of<VideoProvider>(
-      context,
-      listen: true,
-    );
+    VideoProvider videoProvider = Provider.of<VideoProvider>(context, listen: true);
 
-    if (videoProvider.cameras == null || videoProvider.cameras!.isEmpty)
-      return Spacer();
+    if (videoProvider.cameras == null || videoProvider.cameras!.isEmpty) return Spacer();
 
-    CameraDescription selectedCamera =
-        videoProvider.cameras![videoProvider.selectedCameraIdx];
+    CameraDescription selectedCamera = videoProvider.cameras![videoProvider.selectedCameraIdx];
     CameraLensDirection lensDirection = selectedCamera.lensDirection;
 
     return Expanded(
       child: Align(
-        alignment: Alignment.centerLeft,
-        child: GestureDetector(
-          child: Padding(
-            padding: EdgeInsets.only(left: 21),
-            child: Icon(
-              _getCameraLensIcon(lensDirection),
-              color: options!.customizationOptions.iconsColor,
-              size: 32,
+          alignment: Alignment.centerLeft,
+          child: GestureDetector(
+            child: Padding(
+              padding: EdgeInsets.only(left: 21),
+              child: Icon(
+                _getCameraLensIcon(lensDirection),
+                color: options!.customizationOptions.iconsColor,
+                size: 32,
+              ),
             ),
-          ),
-          onTap: () {
-            videoProvider.onSwitchCamera();
-          },
-        ),
-      ),
+            onTap: () {
+              videoProvider.onSwitchCamera();
+            },
+          )),
     );
   }
 }
@@ -197,10 +170,7 @@ class CameraTogglesRowWidget extends StatelessWidget {
 class FlashToggleRowWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    VideoProvider videoProvider = Provider.of<VideoProvider>(
-      context,
-      listen: true,
-    );
+    VideoProvider videoProvider = Provider.of<VideoProvider>(context, listen: true);
 
     IconData iconData;
 
@@ -219,24 +189,22 @@ class FlashToggleRowWidget extends StatelessWidget {
 
     return Expanded(
       child: Align(
-        alignment: Alignment.centerRight,
-        child: GestureDetector(
-          child: Padding(
-            padding: EdgeInsets.only(right: 21),
-            child: Icon(
-              iconData,
-              color: options!.customizationOptions.iconsColor,
-              size: 32,
+          alignment: Alignment.centerRight,
+          child: GestureDetector(
+            child: Padding(
+              padding: EdgeInsets.only(right: 21),
+              child: Icon(
+                iconData,
+                color: options!.customizationOptions.iconsColor,
+                size: 32,
+              ),
             ),
-          ),
-          onTap: () {
-            if (videoProvider.controller != null &&
-                videoProvider.controller!.value.isInitialized) {
-              videoProvider.onFlashButtonPressed();
-            }
-          },
-        ),
-      ),
+            onTap: () {
+              if (videoProvider.controller != null && videoProvider.controller!.value.isInitialized) {
+                videoProvider.onFlashButtonPressed();
+              }
+            },
+          )),
     );
   }
 }
@@ -264,8 +232,7 @@ class _VideoCaptureButtonState extends State<VideoCaptureButton> {
       preferredDirection: AxisDirection.up,
       controller: tooltipController,
       child: GestureDetector(
-        onLongPressStart: (d) =>
-            widget.videoProvider.startVideoRecording(context),
+        onLongPressStart: (d) => widget.videoProvider.startVideoRecording(context),
         onLongPressEnd: (d) => widget.videoProvider.stopVideoRecording(context),
         child: FloatingActionButton(
           heroTag: null,
@@ -274,13 +241,14 @@ class _VideoCaptureButtonState extends State<VideoCaptureButton> {
             color: options!.customizationOptions.bgColor,
           ),
           backgroundColor: options!.customizationOptions.iconsColor,
-          onPressed: () =>
-              widget.videoProvider.manageTooltip(tooltipController),
+          onPressed: () => widget.videoProvider.manageTooltip(tooltipController),
         ),
       ),
       content: Padding(
         padding: EdgeInsets.all(8.0),
-        child: Text(options!.translations.pressAndHoldToRecord),
+        child: Text(
+          options!.translations.pressAndHoldToRecord,
+        ),
       ),
     );
   }

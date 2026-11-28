@@ -1,8 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:insta_picker/src/models/file_model.dart';
 import 'package:insta_picker/src/models/result.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart';
 import 'package:video_trimmer/video_trimmer.dart';
 
@@ -59,8 +59,7 @@ class VideoPreviewProvider extends ChangeNotifier {
     super.dispose();
   }
 
-  loadVideoTrimmer() async =>
-      await _trimmer.loadVideo(videoFile: File(files![0]!.filePath!));
+  loadVideoTrimmer() async => await _trimmer.loadVideo(videoFile: File(files![0]!.filePath!));
 
   submit(BuildContext context) async {
     if (this._progressVisibility) return;
@@ -68,23 +67,15 @@ class VideoPreviewProvider extends ChangeNotifier {
     this.progressVisibility = true;
 
     this._trimmer.saveTrimmedVideo(
-      startValue: _startValue,
-      endValue: _endValue,
-      onSave: (String? outputPath) {
-        this.progressVisibility = false;
+          startValue: _startValue,
+          endValue: _endValue,
+          onSave: (String? outputPath) {
+            this.progressVisibility = false;
 
-        if (outputPath == null || !context.mounted) return;
+            if (outputPath == null || !context.mounted) return;
 
-        Navigator.pop(
-          context,
-          InstaPickerResult(
-            pickedFiles: [
-              PickedFile(path: outputPath, name: basename(outputPath)),
-            ],
-            resultType: ResultType.VIDEO,
-          ),
+            Navigator.pop(context, InstaPickerResult(pickedFiles: [PickedFile(path: outputPath, name: basename(outputPath))], resultType: ResultType.VIDEO));
+          },
         );
-      },
-    );
   }
 }

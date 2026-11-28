@@ -2,12 +2,12 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:chewie/chewie.dart';
+import 'package:flutter/material.dart';
 import 'package:insta_picker/src/models/file_model.dart';
 import 'package:insta_picker/src/models/folder_model.dart';
 import 'package:insta_picker/src/models/options.dart';
 import 'package:insta_picker/src/providers/gallery_provider.dart';
 import 'package:insta_picker/src/utils/utils.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
@@ -30,8 +30,7 @@ class GalleryView extends StatefulWidget {
   _GalleryViewState createState() => _GalleryViewState();
 }
 
-class _GalleryViewState extends State<GalleryView>
-    with AutomaticKeepAliveClientMixin {
+class _GalleryViewState extends State<GalleryView> with AutomaticKeepAliveClientMixin {
   late GalleryProvider galleryProvider;
 
   @override
@@ -43,8 +42,7 @@ class _GalleryViewState extends State<GalleryView>
 
     galleryProvider = Provider.of<GalleryProvider>(context, listen: false);
     galleryProvider.translations = options!.translations;
-    galleryProvider.multiSelectLimit =
-        options!.customizationOptions.galleryCustomization.maxSelectable;
+    galleryProvider.multiSelectLimit = options!.customizationOptions.galleryCustomization.maxSelectable;
 
     galleryProvider.getFilesPath();
   }
@@ -56,18 +54,14 @@ class _GalleryViewState extends State<GalleryView>
       backgroundColor: options!.customizationOptions.bgColor,
       appBar: AppBar(
         elevation: 0.0,
-        title: Consumer<GalleryProvider>(
-          builder: (ctx, provider, child) {
-            return DropdownButtonHideUnderline(
+        title: Consumer<GalleryProvider>(builder: (ctx, provider, child) {
+          return DropdownButtonHideUnderline(
               child: DropdownButton<FolderModel>(
-                items: provider.getItems(),
-                onChanged: (FolderModel? folder) =>
-                    provider.onFolderSelected(folder!),
-                value: provider.selectedFolder,
-              ),
-            );
-          },
-        ),
+            items: provider.getItems(),
+            onChanged: (FolderModel? folder) => provider.onFolderSelected(folder!),
+            value: provider.selectedFolder,
+          ));
+        }),
         leading: GestureDetector(
           child: Icon(
             Icons.clear,
@@ -89,104 +83,75 @@ class _GalleryViewState extends State<GalleryView>
             onTap: () {
               galleryProvider.submit(context, options!);
             },
-          ),
+          )
         ],
         backgroundColor: options!.customizationOptions.appBarColor,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              height: MediaQuery.of(context).size.height * 0.35,
-              child: Consumer<GalleryProvider>(
-                builder: (ctx, provider, child) {
-                  return provider.selectedFile != null
-                      ? Container(
-                          height: MediaQuery.of(context).size.height * 0.35,
-                          width: MediaQuery.of(context).size.width,
-                          color: options!.customizationOptions.bgColor,
-                          child: Stack(
-                            children: [
-                              provider.selectedFile!.type == AssetType.image
-                                  ? GalleryImagePreview(provider)
-                                  : GalleryVideoPreview(
-                                      provider,
-                                      Key(
-                                        provider.selectedFile!.asset?.id ??
-                                            provider.selectedFile!.filePath!,
+          child: Column(
+        children: [
+          Container(
+            height: MediaQuery.of(context).size.height * 0.35,
+            child: Consumer<GalleryProvider>(builder: (ctx, provider, child) {
+              return provider.selectedFile != null
+                  ? Container(
+                      height: MediaQuery.of(context).size.height * 0.35,
+                      width: MediaQuery.of(context).size.width,
+                      color: options!.customizationOptions.bgColor,
+                      child: Stack(
+                        children: [
+                          provider.selectedFile!.type == AssetType.image ? GalleryImagePreview(provider) : GalleryVideoPreview(provider, Key(provider.selectedFile!.asset?.id ?? provider.selectedFile!.filePath!)),
+                          options!.customizationOptions.galleryCustomization.maxSelectable > 1
+                              ? Positioned(
+                                  right: 20,
+                                  bottom: provider.selectedFile!.type == AssetType.video ? 50 : 5,
+                                  child: GestureDetector(
+                                    child: Container(
+                                      width: 36,
+                                      height: 36,
+                                      decoration: new BoxDecoration(
+                                        color: Colors.black26,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        Icons.add_to_photos,
+                                        color: Colors.white,
+                                        size: 24,
                                       ),
                                     ),
-                              options!
-                                          .customizationOptions
-                                          .galleryCustomization
-                                          .maxSelectable >
-                                      1
-                                  ? Positioned(
-                                      right: 20,
-                                      bottom:
-                                          provider.selectedFile!.type ==
-                                              AssetType.video
-                                          ? 50
-                                          : 5,
-                                      child: GestureDetector(
-                                        child: Container(
-                                          width: 36,
-                                          height: 36,
-                                          decoration: new BoxDecoration(
-                                            color: Colors.black26,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Icon(
-                                            Icons.add_to_photos,
-                                            color: Colors.white,
-                                            size: 24,
-                                          ),
-                                        ),
-                                        onTap: () {
-                                          provider.multiSelect =
-                                              !provider.multiSelect;
-                                          provider.toggleCheckState(
-                                            provider.selectedFile,
-                                          );
-                                        },
-                                      ),
-                                    )
-                                  : Container(),
-                            ],
-                          ),
-                        )
-                      : Container();
-                },
-              ),
-            ),
-            Divider(),
-            Consumer<GalleryProvider>(
-              builder: (ctx, provider, child) {
-                return provider.selectedFolder?.files?.isNotEmpty == true
-                    ? Container(
-                        color: options!.customizationOptions.bgColor,
-                        height: MediaQuery.of(context).size.height * 0.42,
-                        child: GridView.builder(
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 4,
-                                crossAxisSpacing: 4,
-                                mainAxisSpacing: 4,
-                              ),
-                          itemBuilder: (_, i) {
-                            var file = provider.selectedFolder!.files![i];
+                                    onTap: () {
+                                      provider.multiSelect = !provider.multiSelect;
+                                      provider.toggleCheckState(provider.selectedFile);
+                                    },
+                                  ))
+                              : Container()
+                        ],
+                      ))
+                  : Container();
+            }),
+          ),
+          Divider(),
+          Consumer<GalleryProvider>(builder: (ctx, provider, child) {
+            return provider.selectedFolder?.files?.isNotEmpty == true
+                ? Container(
+                    color: options!.customizationOptions.bgColor,
+                    height: MediaQuery.of(context).size.height * 0.42,
+                    child: GridView.builder(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, crossAxisSpacing: 4, mainAxisSpacing: 4),
+                        itemBuilder: (_, i) {
+                          var file = provider.selectedFolder!.files![i];
 
-                            return GalleryItem(file: file, provider: provider);
-                          },
-                          itemCount: provider.selectedFolder!.files!.length,
-                        ),
-                      )
-                    : Container();
-              },
-            ),
-          ],
-        ),
-      ),
+                          return GalleryItem(
+                            file: file,
+                            provider: provider,
+                          );
+                        },
+                        itemCount: provider.selectedFolder!.files!.length),
+                  )
+                : Container();
+          }),
+        ],
+      )),
     );
   }
 }
@@ -200,9 +165,7 @@ class GalleryImagePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     return PhotoView(
       imageProvider: FileImage(File(provider.selectedFile!.filePath!)),
-      backgroundDecoration: BoxDecoration(
-        color: options!.customizationOptions.bgColor,
-      ),
+      backgroundDecoration: BoxDecoration(color: options!.customizationOptions.bgColor),
     );
   }
 }
@@ -227,9 +190,7 @@ class _GalleryVideoPreviewState extends State<GalleryVideoPreview> {
   void initState() {
     super.initState();
 
-    _videoPlayerController = VideoPlayerController.file(
-      File(widget.provider.selectedFile!.filePath!),
-    );
+    _videoPlayerController = VideoPlayerController.file(File(widget.provider.selectedFile!.filePath!));
 
     _init = initVideoPlayer();
   }
@@ -261,30 +222,23 @@ class _GalleryVideoPreviewState extends State<GalleryVideoPreview> {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<bool>(
-      future: _init,
-      builder: (ctx, snp) {
-        if (!snp.hasData)
-          return Center(
-            child: CircularProgressIndicator(
-              backgroundColor: options!.customizationOptions.accentColor,
-            ),
-          );
+        future: _init,
+        builder: (ctx, snp) {
+          if (!snp.hasData) return Center(child: CircularProgressIndicator(backgroundColor: options!.customizationOptions.accentColor));
 
-        return VisibilityDetector(
-          key: widget.key,
-          onVisibilityChanged: (VisibilityInfo info) {
-            // The callback can be called after the preview is disposed.
-            if (_disposed) return;
+          return VisibilityDetector(
+              key: widget.key,
+              onVisibilityChanged: (VisibilityInfo info) {
+                // The callback can be called after the preview is disposed.
+                if (_disposed) return;
 
-            if (info.visibleFraction == 0)
-              _chewieController!.pause();
-            else
-              _chewieController!.play();
-          },
-          child: Chewie(controller: _chewieController!),
-        );
-      },
-    );
+                if (info.visibleFraction == 0)
+                  _chewieController!.pause();
+                else
+                  _chewieController!.play();
+              },
+              child: Chewie(controller: _chewieController!));
+        });
   }
 }
 
@@ -305,19 +259,14 @@ class _GalleryItemState extends State<GalleryItem> {
   void initState() {
     super.initState();
 
-    _thumbnail = widget.file?.asset?.thumbnailDataWithSize(
-      const ThumbnailSize.square(200),
-    );
+    _thumbnail = widget.file?.asset?.thumbnailDataWithSize(const ThumbnailSize.square(200));
   }
 
   @override
   void didUpdateWidget(GalleryItem oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.file != widget.file)
-      _thumbnail = widget.file?.asset?.thumbnailDataWithSize(
-        const ThumbnailSize.square(200),
-      );
+    if (oldWidget.file != widget.file) _thumbnail = widget.file?.asset?.thumbnailDataWithSize(const ThumbnailSize.square(200));
   }
 
   @override
@@ -328,35 +277,18 @@ class _GalleryItemState extends State<GalleryItem> {
             children: [
               GestureDetector(
                 child: FutureBuilder<Uint8List?>(
-                  future: _thumbnail,
-                  builder: (ctx, snp) {
-                    if (snp.data == null)
-                      return Container(
-                        color: options!
-                            .customizationOptions
-                            .galleryCustomization
-                            .gridBgColor,
-                      );
+                    future: _thumbnail,
+                    builder: (ctx, snp) {
+                      if (snp.data == null) return Container(color: options!.customizationOptions.galleryCustomization.gridBgColor);
 
-                    return Image.memory(
-                      snp.data!,
-                      fit: BoxFit.cover,
-                      gaplessPlayback: true,
-                    );
-                  },
-                ),
+                      return Image.memory(snp.data!, fit: BoxFit.cover, gaplessPlayback: true);
+                    }),
                 onTap: () {
                   widget.provider!.selectFile(widget.file);
-                  if (widget.provider!.multiSelect)
-                    widget.provider!.toggleCheckState(widget.file);
+                  if (widget.provider!.multiSelect) widget.provider!.toggleCheckState(widget.file);
                 },
                 onLongPress: () {
-                  if (options!
-                          .customizationOptions
-                          .galleryCustomization
-                          .maxSelectable ==
-                      1)
-                    return;
+                  if (options!.customizationOptions.galleryCustomization.maxSelectable == 1) return;
 
                   widget.provider!.multiSelect = !widget.provider!.multiSelect;
                   widget.provider!.toggleCheckState(widget.file);
@@ -373,43 +305,28 @@ class _GalleryItemState extends State<GalleryItem> {
                           height: 24,
                           padding: EdgeInsets.only(top: 2),
                           decoration: new BoxDecoration(
-                            color: widget.provider!.getCheckState(widget.file)
-                                ? options!.customizationOptions.accentColor
-                                : Colors.white70,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              width: 1.5,
-                              color: options!.customizationOptions.bgColor,
-                            ),
-                          ),
+                              color: widget.provider!.getCheckState(widget.file) ? options!.customizationOptions.accentColor : Colors.white70,
+                              shape: BoxShape.circle,
+                              border: Border.all(width: 1.5, color: options!.customizationOptions.bgColor)),
                           child: widget.provider!.getCheckState(widget.file)
-                              ? Text(
-                                  widget.provider!
-                                      .getCheckNumber(widget.file)
-                                      .toString(),
-                                  style: TextStyle(color: Colors.white),
-                                  textAlign: TextAlign.center,
-                                )
+                              ? Text(widget.provider!.getCheckNumber(widget.file).toString(), style: TextStyle(color: Colors.white), textAlign: TextAlign.center)
                               : Container(),
                         ),
                         onTap: () {
                           widget.provider!.toggleCheckState(widget.file);
                           widget.provider!.selectFile(widget.file);
                         },
-                      ),
-                    )
+                      ))
                   : Container(),
-              widget.file!.duration != null &&
-                      widget.file!.type == AssetType.video
+              widget.file!.duration != null && widget.file!.type == AssetType.video
                   ? Positioned(
                       right: 5,
                       bottom: 5,
                       child: Text(
                         Utils.printDuration(widget.file!.duration!),
                         style: TextStyle(color: Colors.white),
-                      ),
-                    )
-                  : Container(),
+                      ))
+                  : Container()
             ],
           )
         : Container();
