@@ -1,7 +1,7 @@
 import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
 import 'package:insta_picker/src/models/options.dart';
 import 'package:insta_picker/src/providers/photo_provider.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 Options? options;
@@ -20,7 +20,8 @@ class PhotoView extends StatefulWidget {
   _PhotoViewState createState() => _PhotoViewState();
 }
 
-class _PhotoViewState extends State<PhotoView> with AutomaticKeepAliveClientMixin {
+class _PhotoViewState extends State<PhotoView>
+    with AutomaticKeepAliveClientMixin {
   late PhotoProvider photoProvider;
 
   @override
@@ -43,10 +44,7 @@ class _PhotoViewState extends State<PhotoView> with AutomaticKeepAliveClientMixi
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(
-              flex: 1,
-              child: CameraPreviewWidget(),
-            ),
+            Expanded(flex: 1, child: CameraPreviewWidget()),
             SizedBox(height: 40.0),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
@@ -56,7 +54,7 @@ class _PhotoViewState extends State<PhotoView> with AutomaticKeepAliveClientMixi
                 FlashToggleRowWidget(),
               ],
             ),
-            SizedBox(height: 20.0)
+            SizedBox(height: 20.0),
           ],
         ),
       ),
@@ -69,15 +67,26 @@ class CameraPreviewWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
-    PhotoProvider photoProvider = Provider.of<PhotoProvider>(context, listen: true);
+    PhotoProvider photoProvider = Provider.of<PhotoProvider>(
+      context,
+      listen: true,
+    );
 
-    if (photoProvider.controller == null || !photoProvider.controller!.value.isInitialized) {
+    if (photoProvider.controller == null ||
+        !photoProvider.controller!.value.isInitialized) {
       return Stack(
         children: [
           Positioned(
-              child: Container(
-                  width: size.width,
-                  child: LinearProgressIndicator(backgroundColor: options!.customizationOptions.bgColor, valueColor: AlwaysStoppedAnimation<Color>(options!.customizationOptions.accentColor))))
+            child: Container(
+              width: size.width,
+              child: LinearProgressIndicator(
+                backgroundColor: options!.customizationOptions.bgColor,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  options!.customizationOptions.accentColor,
+                ),
+              ),
+            ),
+          ),
         ],
       );
     }
@@ -92,7 +101,10 @@ class CameraPreviewWidget extends StatelessWidget {
 class CaptureControlRowWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    PhotoProvider photoProvider = Provider.of<PhotoProvider>(context, listen: true);
+    PhotoProvider photoProvider = Provider.of<PhotoProvider>(
+      context,
+      listen: true,
+    );
 
     return Expanded(
       child: Align(
@@ -102,15 +114,16 @@ class CaptureControlRowWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.max,
           children: [
             FloatingActionButton(
-                heroTag: null,
-                child: Icon(
-                  Icons.camera,
-                  color: options!.customizationOptions.bgColor,
-                ),
-                backgroundColor: options!.customizationOptions.iconsColor,
-                onPressed: () {
-                  photoProvider.onCapturePressed(context, options!);
-                })
+              heroTag: null,
+              child: Icon(
+                Icons.camera,
+                color: options!.customizationOptions.bgColor,
+              ),
+              backgroundColor: options!.customizationOptions.iconsColor,
+              onPressed: () {
+                photoProvider.onCapturePressed(context, options!);
+              },
+            ),
           ],
         ),
       ),
@@ -119,7 +132,6 @@ class CaptureControlRowWidget extends StatelessWidget {
 }
 
 class CameraTogglesRowWidget extends StatelessWidget {
-
   IconData _getCameraLensIcon(CameraLensDirection direction) {
     switch (direction) {
       case CameraLensDirection.back:
@@ -133,29 +145,35 @@ class CameraTogglesRowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    PhotoProvider photoProvider = Provider.of<PhotoProvider>(context, listen: true);
+    PhotoProvider photoProvider = Provider.of<PhotoProvider>(
+      context,
+      listen: true,
+    );
 
-    if (photoProvider.cameras == null || photoProvider.cameras!.isEmpty) return Spacer();
+    if (photoProvider.cameras == null || photoProvider.cameras!.isEmpty)
+      return Spacer();
 
-    CameraDescription selectedCamera = photoProvider.cameras![photoProvider.selectedCameraIdx];
+    CameraDescription selectedCamera =
+        photoProvider.cameras![photoProvider.selectedCameraIdx];
     CameraLensDirection lensDirection = selectedCamera.lensDirection;
 
     return Expanded(
       child: Align(
-          alignment: Alignment.centerLeft,
-          child: GestureDetector(
-            child: Padding(
-              padding: EdgeInsets.only(left: 21),
-              child: Icon(
-                _getCameraLensIcon(lensDirection),
-                color: options!.customizationOptions.iconsColor,
-                size: 32,
-              ),
+        alignment: Alignment.centerLeft,
+        child: GestureDetector(
+          child: Padding(
+            padding: EdgeInsets.only(left: 21),
+            child: Icon(
+              _getCameraLensIcon(lensDirection),
+              color: options!.customizationOptions.iconsColor,
+              size: 32,
             ),
-            onTap: () {
-              photoProvider.onSwitchCamera();
-            },
-          )),
+          ),
+          onTap: () {
+            photoProvider.onSwitchCamera();
+          },
+        ),
+      ),
     );
   }
 }
@@ -163,7 +181,10 @@ class CameraTogglesRowWidget extends StatelessWidget {
 class FlashToggleRowWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    PhotoProvider photoProvider = Provider.of<PhotoProvider>(context, listen: true);
+    PhotoProvider photoProvider = Provider.of<PhotoProvider>(
+      context,
+      listen: true,
+    );
 
     IconData iconData;
 
@@ -182,22 +203,24 @@ class FlashToggleRowWidget extends StatelessWidget {
 
     return Expanded(
       child: Align(
-          alignment: Alignment.centerRight,
-          child: GestureDetector(
-            child: Padding(
-              padding: EdgeInsets.only(right: 21),
-              child: Icon(
-                iconData,
-                color: options!.customizationOptions.iconsColor,
-                size: 32,
-              ),
+        alignment: Alignment.centerRight,
+        child: GestureDetector(
+          child: Padding(
+            padding: EdgeInsets.only(right: 21),
+            child: Icon(
+              iconData,
+              color: options!.customizationOptions.iconsColor,
+              size: 32,
             ),
-            onTap: () {
-              if (photoProvider.controller != null && photoProvider.controller!.value.isInitialized) {
-                photoProvider.onFlashButtonPressed();
-              }
-            },
-          )),
+          ),
+          onTap: () {
+            if (photoProvider.controller != null &&
+                photoProvider.controller!.value.isInitialized) {
+              photoProvider.onFlashButtonPressed();
+            }
+          },
+        ),
+      ),
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:insta_picker/insta_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 void main() {
@@ -13,7 +13,14 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(title: "Example", debugShowCheckedModeBanner: false, home: Scaffold(appBar: AppBar(title: Text("Example")), body: Content()));
+    return MaterialApp(
+      title: "Example",
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        appBar: AppBar(title: Text("Example")),
+        body: Content(),
+      ),
+    );
   }
 }
 
@@ -39,13 +46,23 @@ class _ContentState extends State<Content> {
           SizedBox(
             width: 300,
             height: 300,
-            child: mediaPath != null && mediaType != null ? (mediaType == ResultType.IMAGE ? Image.file(File(mediaPath!)) : VideoPlayerWidget(mediaPath!)) : Container(),
+            child: mediaPath != null && mediaType != null
+                ? (mediaType == ResultType.IMAGE
+                      ? Image.file(File(mediaPath!))
+                      : VideoPlayerWidget(mediaPath!))
+                : Container(),
           ),
           ElevatedButton(
             onPressed: () async {
               InstaPickerResult? result = await InstaPicker.pick(
                 context,
-                options: Options(customizationOptions: CustomizationOptions(galleryCustomization: GalleryCustomization(maxSelectable: 3))),
+                options: Options(
+                  customizationOptions: CustomizationOptions(
+                    galleryCustomization: GalleryCustomization(
+                      maxSelectable: 3,
+                    ),
+                  ),
+                ),
               );
               if (result != null) {
                 mediaPath = result.pickedFiles![0].path;
@@ -92,7 +109,10 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
       future: _initializeVideoPlayerFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.done) {
-          return AspectRatio(aspectRatio: _controller.value.aspectRatio, child: VideoPlayer(_controller));
+          return AspectRatio(
+            aspectRatio: _controller.value.aspectRatio,
+            child: VideoPlayer(_controller),
+          );
         } else {
           return const Center(child: CircularProgressIndicator());
         }

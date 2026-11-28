@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:insta_picker/src/providers/photo_provider.dart';
 import 'package:insta_picker/src/providers/video_provider.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class PickerProvider extends ChangeNotifier {
@@ -18,14 +18,28 @@ class PickerProvider extends ChangeNotifier {
   }
 
   /// Opens the camera of the tab at [index] (if it has one) and releases the camera of the other tab.
-  void activateCamera(BuildContext context, int index, Map<String, int> indexes) {
-    PhotoProvider photoProvider = Provider.of<PhotoProvider>(context, listen: false);
-    VideoProvider videoProvider = Provider.of<VideoProvider>(context, listen: false);
+  void activateCamera(
+    BuildContext context,
+    int index,
+    Map<String, int> indexes,
+  ) {
+    PhotoProvider photoProvider = Provider.of<PhotoProvider>(
+      context,
+      listen: false,
+    );
+    VideoProvider videoProvider = Provider.of<VideoProvider>(
+      context,
+      listen: false,
+    );
 
     if (index == indexes['PHOTO_PAGE_INDEX']) {
-      videoProvider.disposeCamera().then((_) => photoProvider.getAvailableCameras());
+      videoProvider.disposeCamera().then(
+        (_) => photoProvider.getAvailableCameras(),
+      );
     } else if (index == indexes['VIDEO_PAGE_INDEX']) {
-      photoProvider.disposeCamera().then((_) => videoProvider.getAvailableCameras());
+      photoProvider.disposeCamera().then(
+        (_) => videoProvider.getAvailableCameras(),
+      );
     } else {
       releaseCameras(context);
     }
@@ -36,12 +50,21 @@ class PickerProvider extends ChangeNotifier {
     Provider.of<VideoProvider>(context, listen: false).disposeCamera();
   }
 
-  void onPageChange(BuildContext context, int index, Map<String, int> indexes) async {
-    if (tabController == null || pageController == null || pageIsChanging) return;
+  void onPageChange(
+    BuildContext context,
+    int index,
+    Map<String, int> indexes,
+  ) async {
+    if (tabController == null || pageController == null || pageIsChanging)
+      return;
 
     currentIndex = index;
 
-    await pageController!.animateToPage(index, duration: Duration(milliseconds: 500), curve: Curves.ease);
+    await pageController!.animateToPage(
+      index,
+      duration: Duration(milliseconds: 500),
+      curve: Curves.ease,
+    );
 
     tabController!.animateTo(index);
 

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:insta_picker/insta_picker.dart';
 import 'package:insta_picker/src/models/file_model.dart';
 import 'package:insta_picker/src/models/folder_model.dart';
@@ -6,6 +5,7 @@ import 'package:insta_picker/src/utils/utils.dart';
 import 'package:insta_picker/src/widgets/preview/image_preview.dart';
 import 'package:insta_picker/src/widgets/preview/video_preview.dart';
 import 'package:logger/logger.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 class GalleryProvider extends ChangeNotifier {
@@ -76,7 +76,12 @@ class GalleryProvider extends ChangeNotifier {
       }
 
       if (this._files.length >= this._multiSelectLimit) {
-        Utils.showToast(this._translations.maxSelectionReached.replaceAll('{max}', '${this._multiSelectLimit}'));
+        Utils.showToast(
+          this._translations.maxSelectionReached.replaceAll(
+            '{max}',
+            '${this._multiSelectLimit}',
+          ),
+        );
         return;
       }
 
@@ -101,27 +106,39 @@ class GalleryProvider extends ChangeNotifier {
     if (_loadStarted) return;
     _loadStarted = true;
 
-    final PermissionState permission = await PhotoManager.requestPermissionExtend();
+    final PermissionState permission =
+        await PhotoManager.requestPermissionExtend();
     if (!permission.hasAccess) {
       logger.w('Gallery permission denied');
       return;
     }
 
     final List<AssetPathEntity> paths = await PhotoManager.getAssetPathList(
-        type: RequestType.common,
-        filterOption: FilterOptionGroup()
-          ..setOption(
-              AssetType.video,
-              const FilterOption(
-                  durationConstraint: DurationConstraint(
-                max: Duration(minutes: VIDEO_LENGTH_LIMIT),
-              ))));
+      type: RequestType.common,
+      filterOption: FilterOptionGroup()
+        ..setOption(
+          AssetType.video,
+          const FilterOption(
+            durationConstraint: DurationConstraint(
+              max: Duration(minutes: VIDEO_LENGTH_LIMIT),
+            ),
+          ),
+        ),
+    );
 
     for (final AssetPathEntity path in paths) {
       final int count = await path.assetCountAsync;
       if (count == 0) continue;
 
-      this._folders.add(FolderModel(path: path, name: path.name, id: path.id, type: path.albumType, count: count));
+      this._folders.add(
+        FolderModel(
+          path: path,
+          name: path.name,
+          id: path.id,
+          type: path.albumType,
+          count: count,
+        ),
+      );
     }
 
     if (this._folders.isNotEmpty) await onFolderSelected(this._folders[0]);
@@ -130,19 +147,20 @@ class GalleryProvider extends ChangeNotifier {
   }
 
   List<DropdownMenuItem<FolderModel>> getItems() {
-    return this
-        ._folders
-        .map((e) => DropdownMenuItem<FolderModel>(
-              child: SizedBox(
-                width: 190,
-                child: Text(
-                  e.name!,
-                  textAlign: TextAlign.start,
-                  overflow: TextOverflow.ellipsis,
-                ),
+    return this._folders
+        .map(
+          (e) => DropdownMenuItem<FolderModel>(
+            child: SizedBox(
+              width: 190,
+              child: Text(
+                e.name!,
+                textAlign: TextAlign.start,
+                overflow: TextOverflow.ellipsis,
               ),
-              value: e,
-            ))
+            ),
+            value: e,
+          ),
+        )
         .toList();
   }
 
@@ -151,7 +169,10 @@ class GalleryProvider extends ChangeNotifier {
     notifyListeners();
 
     if (folder.files == null) {
-      final List<AssetEntity> assets = await folder.path!.getAssetListRange(start: 0, end: folder.count ?? 0);
+      final List<AssetEntity> assets = await folder.path!.getAssetListRange(
+        start: 0,
+        end: folder.count ?? 0,
+      );
       folder.files = assets.map((asset) => FileModel.fromAsset(asset)).toList();
     }
 
@@ -171,14 +192,19 @@ class GalleryProvider extends ChangeNotifier {
         this._files.add(this._selectedFile);
 
         if (this._selectedFile!.type == AssetType.video) {
-          if (this._selectedFile!.duration != null && this._selectedFile!.duration!.inMinutes <= VIDEO_LENGTH_LIMIT) {
-            InstaPickerResult? result = await Navigator.of(context).push(MaterialPageRoute(
+          if (this._selectedFile!.duration != null &&
+              this._selectedFile!.duration!.inMinutes <= VIDEO_LENGTH_LIMIT) {
+            InstaPickerResult? result = await Navigator.of(context).push(
+              MaterialPageRoute(
                 builder: (ctx) => VideoPreview(
-                      files: this._files.map((file) => file!.copy()).toList(),
-                      imagePreviewOptions: options,
-                    )));
+                  files: this._files.map((file) => file!.copy()).toList(),
+                  imagePreviewOptions: options,
+                ),
+              ),
+            );
 
-            if (result != null && context.mounted) Navigator.pop(context, result);
+            if (result != null && context.mounted)
+              Navigator.pop(context, result);
           } else {
             Utils.showToast(this._translations.videoTooLong);
           }
@@ -203,13 +229,18 @@ class GalleryProvider extends ChangeNotifier {
 
     if (!context.mounted) return;
 
-    InstaPickerResult? result = await Navigator.of(context).push(MaterialPageRoute(
+    InstaPickerResult? result = await Navigator.of(context).push(
+      MaterialPageRoute(
         builder: (ctx) => ImagePreview(
-              // Copies, so that the edits made in the preview do not alter the gallery files.
-              files: this._files.map((file) => file!.copy()).toList(),
-              imagePreviewOptions: options,
-              showAddButton: options.customizationOptions.galleryCustomization.maxSelectable > 1,
-            )));
+          // Copies, so that the edits made in the preview do not alter the gallery files.
+          files: this._files.map((file) => file!.copy()).toList(),
+          imagePreviewOptions: options,
+          showAddButton:
+              options.customizationOptions.galleryCustomization.maxSelectable >
+              1,
+        ),
+      ),
+    );
 
     if (result != null && context.mounted) Navigator.pop(context, result);
   }

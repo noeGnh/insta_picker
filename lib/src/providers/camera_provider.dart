@@ -1,6 +1,6 @@
 import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Camera logic shared by the photo and video tabs.
 ///
@@ -72,7 +72,10 @@ abstract class CameraProvider extends ChangeNotifier {
     await _initCameraController(cameras![selectedCameraIdx], token);
   }
 
-  Future<void> _initCameraController(CameraDescription cameraDescription, int token) async {
+  Future<void> _initCameraController(
+    CameraDescription cameraDescription,
+    int token,
+  ) async {
     final CameraController? previous = controller;
     if (previous != null) {
       controller = null;
@@ -82,7 +85,10 @@ abstract class CameraProvider extends ChangeNotifier {
 
     if (token != _cameraToken) return;
 
-    final CameraController newController = CameraController(cameraDescription, ResolutionPreset.high);
+    final CameraController newController = CameraController(
+      cameraDescription,
+      ResolutionPreset.high,
+    );
 
     newController.addListener(() {
       if (newController.value.hasError) {
@@ -122,7 +128,9 @@ abstract class CameraProvider extends ChangeNotifier {
   void onSwitchCamera() {
     if (cameras == null || cameras!.isEmpty) return;
 
-    selectedCameraIdx = selectedCameraIdx < cameras!.length - 1 ? selectedCameraIdx + 1 : 0;
+    selectedCameraIdx = selectedCameraIdx < cameras!.length - 1
+        ? selectedCameraIdx + 1
+        : 0;
     _initCameraController(cameras![selectedCameraIdx], ++_cameraToken);
   }
 }
